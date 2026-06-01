@@ -1,0 +1,170 @@
+@startuml
+left to right direction
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+
+title Diagramme de classes - Freinds Hotel
+
+class User {
+  +id : bigint
+  +name : string
+  +email : string
+  -password : string
+  +hasRole(roles) : bool
+  +hasPermission(permission) : bool
+}
+
+class Role {
+  +id : bigint
+  +name : string
+  +slug : string
+  +description : text
+}
+
+class Permission {
+  +id : bigint
+  +name : string
+  +slug : string
+  +description : text
+}
+
+class Client {
+  +id : bigint
+  +nom : string
+  +prenom : string
+  +date_naissance : date
+  +telephone : string
+  +email : string
+  +adresse : text
+  +piece_identite : string
+  +getAgeAttribute() : int
+  +isSenior() : bool
+}
+
+class Chambre {
+  +id : bigint
+  +numero : string
+  +image_path : string
+  +type : string
+  +prix_par_nuit : decimal
+  +statut : string
+  +description : text
+  +capacite : int
+  +etage : int
+  +nombre_lits : int
+  +equipements : array
+  +vue : string
+}
+
+class Reservation {
+  +id : bigint
+  +numero_reservation : string
+  +date_arrivee : date
+  +date_depart : date
+  +nombre_personnes : int
+  +statut : string
+  +montant_total : decimal
+}
+
+class Paiement {
+  +id : bigint
+  +reference_paiement : string
+  +montant : decimal
+  +date_paiement : date
+  +statut : string
+  +mode_paiement : string
+}
+
+class Tarif {
+  +id : bigint
+  +type_chambre : string
+  +saison : string
+  +date_debut : date
+  +date_fin : date
+  +prix_base : decimal
+  +prix_final : decimal
+  +reduction_pourcentage : decimal
+  +actif : bool
+}
+
+class Promotion {
+  +id : bigint
+  +nom : string
+  +code : string
+  +description : text
+  +type_reduction : string
+  +valeur_reduction : decimal
+  +date_debut : date
+  +date_fin : date
+  +actif : bool
+}
+
+class StaffTask {
+  +id : bigint
+  +titre : string
+  +description : text
+  +type : string
+  +statut : string
+  +priorite : string
+  +date_echeance : date
+}
+
+class Reclamation {
+  +id : bigint
+  +sujet : string
+  +description : text
+  +statut : string
+  +priorite : string
+}
+
+class ActivityLog {
+  +id : bigint
+  +action : string
+  +entity_type : string
+  +entity_id : bigint
+  +metadata : array
+  +ip_address : string
+  +user_agent : text
+}
+
+User "0..*" -- "0..*" Role : roles
+Role "0..*" -- "0..*" Permission : permissions
+
+User "1" -- "0..1" Client : client
+Client "1" -- "0..*" Reservation : reservations
+Chambre "1" -- "0..*" Reservation : reservations
+Reservation "1" -- "0..*" Paiement : paiements
+
+Chambre "1" -- "0..*" StaffTask : chambre
+User "1" -- "0..*" StaffTask : assignedTo
+User "1" -- "0..*" StaffTask : assignedBy
+
+Client "0..1" -- "0..*" Reclamation : client
+Reservation "0..1" -- "0..*" Reclamation : reservation
+Chambre "0..1" -- "0..*" Reclamation : chambre
+User "0..1" -- "0..*" Reclamation : assignedTo
+User "0..1" -- "0..*" Reclamation : createdBy
+
+User "0..1" -- "0..*" ActivityLog : logs
+
+Tarif ..> Chambre : type_chambre
+Promotion ..> Reservation : appliquee pendant reservation
+
+note right of Chambre
+  Statuts:
+  disponible
+  occupee
+  en maintenance
+  en menage
+end note
+
+note right of Reservation
+  Statuts:
+  en attente
+  confirmee
+  en sejour
+  annulee
+  terminee
+end note
+
+@enduml

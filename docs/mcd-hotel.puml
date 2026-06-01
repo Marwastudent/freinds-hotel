@@ -1,0 +1,171 @@
+@startuml
+left to right direction
+skinparam linetype ortho
+skinparam packageStyle rectangle
+
+title MCD - Freinds Hotel
+
+entity "UTILISATEUR" as USER {
+  * id
+  --
+  name
+  email
+  password
+}
+
+entity "ROLE" as ROLE {
+  * id
+  --
+  name
+  slug
+  description
+}
+
+entity "PERMISSION" as PERMISSION {
+  * id
+  --
+  name
+  slug
+  description
+}
+
+entity "CLIENT" as CLIENT {
+  * id
+  --
+  nom
+  prenom
+  date_naissance
+  telephone
+  email
+  adresse
+  piece_identite
+}
+
+entity "CHAMBRE" as CHAMBRE {
+  * id
+  --
+  numero
+  image_path
+  type
+  prix_par_nuit
+  statut
+  description
+  capacite
+  etage
+  nombre_lits
+  equipements
+  vue
+}
+
+entity "RESERVATION" as RESERVATION {
+  * id
+  --
+  numero_reservation
+  date_arrivee
+  date_depart
+  nombre_personnes
+  statut
+  montant_total
+}
+
+entity "PAIEMENT" as PAIEMENT {
+  * id
+  --
+  reference_paiement
+  montant
+  date_paiement
+  statut
+  mode_paiement
+}
+
+entity "TARIF" as TARIF {
+  * id
+  --
+  type_chambre
+  saison
+  date_debut
+  date_fin
+  prix_base
+  prix_final
+  reduction_pourcentage
+  actif
+}
+
+entity "PROMOTION" as PROMOTION {
+  * id
+  --
+  nom
+  code
+  description
+  type_reduction
+  valeur_reduction
+  date_debut
+  date_fin
+  actif
+}
+
+entity "TACHE_PERSONNEL" as TASK {
+  * id
+  --
+  titre
+  description
+  type
+  statut
+  priorite
+  date_echeance
+}
+
+entity "RECLAMATION" as RECLAMATION {
+  * id
+  --
+  sujet
+  description
+  statut
+  priorite
+}
+
+entity "JOURNAL_ACTIVITE" as LOG {
+  * id
+  --
+  action
+  entity_type
+  entity_id
+  metadata
+  ip_address
+  user_agent
+}
+
+USER }o--o{ ROLE : possede
+ROLE }o--o{ PERMISSION : autorise
+
+USER ||--o| CLIENT : compte_client
+CLIENT ||--o{ RESERVATION : effectue
+CHAMBRE ||--o{ RESERVATION : concerne
+RESERVATION ||--o{ PAIEMENT : regle_par
+
+CHAMBRE ||--o{ TASK : necessite
+USER ||--o{ TASK : assigne_a
+USER ||--o{ TASK : assigne_par
+
+CLIENT ||--o{ RECLAMATION : depose
+RESERVATION ||--o{ RECLAMATION : concerne
+CHAMBRE ||--o{ RECLAMATION : concerne
+USER ||--o{ RECLAMATION : cree
+USER ||--o{ RECLAMATION : traite
+
+USER ||--o{ LOG : genere
+
+TARIF }o..o{ CHAMBRE : selon_type
+PROMOTION }o..o{ RESERVATION : peut_reduire
+
+note right of TARIF
+  Le tarif est applique par type de chambre
+  et par periode, sans cle etrangere directe.
+end note
+
+note right of PROMOTION
+  Une promotion peut etre appliquee
+  au processus de reservation.
+end note
+
+@enduml

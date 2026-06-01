@@ -1,0 +1,184 @@
+@startuml
+left to right direction
+skinparam linetype ortho
+
+title MLD relationnel - Freinds Hotel
+
+entity "users" as users {
+  * id : bigint
+  --
+  name : varchar
+  email : varchar
+  email_verified_at : timestamp
+  password : varchar
+  remember_token : varchar
+}
+
+entity "roles" as roles {
+  * id : bigint
+  --
+  name : varchar
+  slug : varchar
+  description : text
+}
+
+entity "permissions" as permissions {
+  * id : bigint
+  --
+  name : varchar
+  slug : varchar
+  description : text
+}
+
+entity "role_user" as role_user {
+  * role_id : bigint <<FK>>
+  * user_id : bigint <<FK>>
+}
+
+entity "permission_role" as permission_role {
+  * permission_id : bigint <<FK>>
+  * role_id : bigint <<FK>>
+}
+
+entity "clients" as clients {
+  * id : bigint
+  --
+  user_id : bigint <<FK>>
+  nom : varchar
+  prenom : varchar
+  date_naissance : date
+  telephone : varchar
+  email : varchar
+  adresse : text
+  piece_identite : varchar
+}
+
+entity "chambres" as chambres {
+  * id : bigint
+  --
+  numero : varchar
+  image_path : varchar
+  type : varchar
+  prix_par_nuit : decimal
+  statut : varchar
+  description : text
+  capacite : smallint
+  etage : smallint
+  nombre_lits : smallint
+  equipements : json
+  vue : varchar
+}
+
+entity "reservations" as reservations {
+  * id : bigint
+  --
+  numero_reservation : varchar
+  client_id : bigint <<FK>>
+  chambre_id : bigint <<FK>>
+  date_arrivee : date
+  date_depart : date
+  nombre_personnes : smallint
+  statut : varchar
+  montant_total : decimal
+}
+
+entity "paiements" as paiements {
+  * id : bigint
+  --
+  reference_paiement : varchar
+  reservation_id : bigint <<FK>>
+  montant : decimal
+  date_paiement : date
+  statut : varchar
+  mode_paiement : varchar
+}
+
+entity "tarifs" as tarifs {
+  * id : bigint
+  --
+  type_chambre : varchar
+  saison : varchar
+  date_debut : date
+  date_fin : date
+  prix_base : decimal
+  prix_final : decimal
+  reduction_pourcentage : decimal
+  actif : boolean
+}
+
+entity "promotions" as promotions {
+  * id : bigint
+  --
+  nom : varchar
+  code : varchar
+  description : text
+  type_reduction : varchar
+  valeur_reduction : decimal
+  date_debut : date
+  date_fin : date
+  actif : boolean
+}
+
+entity "staff_tasks" as staff_tasks {
+  * id : bigint
+  --
+  titre : varchar
+  description : text
+  type : varchar
+  chambre_id : bigint <<FK>>
+  assigned_to : bigint <<FK>>
+  assigned_by : bigint <<FK>>
+  statut : varchar
+  priorite : varchar
+  date_echeance : date
+}
+
+entity "reclamations" as reclamations {
+  * id : bigint
+  --
+  client_id : bigint <<FK>>
+  reservation_id : bigint <<FK>>
+  chambre_id : bigint <<FK>>
+  assigned_to : bigint <<FK>>
+  created_by : bigint <<FK>>
+  sujet : varchar
+  description : text
+  statut : varchar
+  priorite : varchar
+}
+
+entity "activity_logs" as activity_logs {
+  * id : bigint
+  --
+  user_id : bigint <<FK>>
+  action : varchar
+  entity_type : varchar
+  entity_id : bigint
+  metadata : json
+  ip_address : varchar
+  user_agent : text
+}
+
+users ||--o| clients
+users ||--o{ role_user
+roles ||--o{ role_user
+roles ||--o{ permission_role
+permissions ||--o{ permission_role
+
+clients ||--o{ reservations
+chambres ||--o{ reservations
+reservations ||--o{ paiements
+
+chambres ||--o{ staff_tasks
+users ||--o{ staff_tasks : assigned_to
+users ||--o{ staff_tasks : assigned_by
+
+clients ||--o{ reclamations
+reservations ||--o{ reclamations
+chambres ||--o{ reclamations
+users ||--o{ reclamations : assigned_to
+users ||--o{ reclamations : created_by
+
+users ||--o{ activity_logs
+
+@enduml

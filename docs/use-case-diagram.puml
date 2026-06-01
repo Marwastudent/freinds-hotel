@@ -1,0 +1,133 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+
+title Diagramme de cas d'utilisation - Freinds Hotel
+
+actor "Visiteur" as Visiteur
+actor "Client" as Client
+actor "Receptionniste" as Receptionniste
+actor "Administrateur" as Admin
+actor "Chef personnel" as Chef
+actor "Technicien" as Technicien
+actor "Femme de menage" as Menage
+
+rectangle "Systeme de gestion hotelier" {
+  usecase "Consulter la page d'accueil" as UC_Home
+  usecase "Consulter les chambres" as UC_ViewRooms
+  usecase "Consulter les details\nd'une chambre" as UC_RoomDetails
+  usecase "S'inscrire" as UC_Register
+  usecase "Se connecter" as UC_Login
+  usecase "Envoyer un message\nde contact" as UC_Contact
+
+  usecase "Gerer son profil" as UC_Profile
+  usecase "Choisir une chambre" as UC_ChooseRoom
+  usecase "Creer une reservation" as UC_CreateReservation
+  usecase "Consulter ses reservations" as UC_MyReservations
+  usecase "Annuler une reservation" as UC_CancelReservation
+  usecase "Consulter ses factures" as UC_Invoices
+  usecase "Recevoir des notifications" as UC_Notifications
+
+  usecase "Gerer les chambres" as UC_ManageRooms
+  usecase "Ajouter une chambre" as UC_AddRoom
+  usecase "Modifier une chambre" as UC_EditRoom
+  usecase "Supprimer une chambre" as UC_DeleteRoom
+  usecase "Uploader l'image\nd'une chambre" as UC_UploadRoomImage
+
+  usecase "Gerer les reservations" as UC_ManageReservations
+  usecase "Confirmer une reservation" as UC_ConfirmReservation
+  usecase "Effectuer check-in" as UC_CheckIn
+  usecase "Effectuer check-out" as UC_CheckOut
+  usecase "Gerer les clients" as UC_ManageClients
+  usecase "Gerer les paiements" as UC_ManagePayments
+  usecase "Generer une facture" as UC_GenerateInvoice
+
+  usecase "Consulter le tableau de bord" as UC_Dashboard
+  usecase "Gerer les tarifs" as UC_Tarifs
+  usecase "Gerer les promotions" as UC_Promotions
+  usecase "Consulter les rapports" as UC_Reports
+
+  usecase "Gerer le personnel" as UC_Staff
+  usecase "Gerer les reclamations" as UC_Reclamations
+  usecase "Assigner les taches" as UC_AssignTasks
+  usecase "Consulter l'activite" as UC_Activity
+
+  usecase "Consulter les taches" as UC_ViewTasks
+  usecase "Traiter une tache" as UC_ProcessTask
+  usecase "Mettre a jour l'etat\nd'une chambre" as UC_UpdateRoomStatus
+}
+
+Visiteur --> UC_Home
+Visiteur --> UC_ViewRooms
+Visiteur --> UC_RoomDetails
+Visiteur --> UC_Register
+Visiteur --> UC_Login
+Visiteur --> UC_Contact
+
+Client --> UC_Login
+Client --> UC_Profile
+Client --> UC_ViewRooms
+Client --> UC_ChooseRoom
+Client --> UC_CreateReservation
+Client --> UC_MyReservations
+Client --> UC_CancelReservation
+Client --> UC_Invoices
+Client --> UC_Notifications
+
+Receptionniste --> UC_Login
+Receptionniste --> UC_Dashboard
+Receptionniste --> UC_ManageRooms
+Receptionniste --> UC_ManageReservations
+Receptionniste --> UC_ManageClients
+Receptionniste --> UC_ManagePayments
+Receptionniste --> UC_GenerateInvoice
+Receptionniste --> UC_Reclamations
+Receptionniste --> UC_Reports
+Receptionniste --> UC_Notifications
+
+Admin --> UC_Login
+Admin --> UC_Dashboard
+Admin --> UC_ManageRooms
+Admin --> UC_DeleteRoom
+Admin --> UC_Tarifs
+Admin --> UC_Promotions
+Admin --> UC_ManagePayments
+Admin --> UC_Staff
+Admin --> UC_Reports
+
+Chef --> UC_Login
+Chef --> UC_Dashboard
+Chef --> UC_Staff
+Chef --> UC_Reclamations
+Chef --> UC_AssignTasks
+Chef --> UC_Reports
+Chef --> UC_Activity
+Chef --> UC_Notifications
+
+Technicien --> UC_Login
+Technicien --> UC_ViewTasks
+Technicien --> UC_ProcessTask
+Technicien --> UC_UpdateRoomStatus
+Technicien --> UC_Notifications
+
+Menage --> UC_Login
+Menage --> UC_ViewTasks
+Menage --> UC_ProcessTask
+Menage --> UC_UpdateRoomStatus
+Menage --> UC_Notifications
+
+UC_ViewRooms ..> UC_RoomDetails : <<include>>
+UC_ChooseRoom ..> UC_CreateReservation : <<include>>
+UC_ManageRooms ..> UC_AddRoom : <<include>>
+UC_ManageRooms ..> UC_EditRoom : <<include>>
+UC_AddRoom ..> UC_UploadRoomImage : <<extend>>
+UC_EditRoom ..> UC_UploadRoomImage : <<extend>>
+UC_ManageReservations ..> UC_ConfirmReservation : <<extend>>
+UC_ManageReservations ..> UC_CheckIn : <<extend>>
+UC_ManageReservations ..> UC_CheckOut : <<extend>>
+UC_ManagePayments ..> UC_GenerateInvoice : <<include>>
+UC_AssignTasks ..> UC_ViewTasks : <<include>>
+UC_ProcessTask ..> UC_UpdateRoomStatus : <<include>>
+
+@enduml

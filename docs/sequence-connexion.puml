@@ -1,0 +1,32 @@
+@startuml
+title Diagramme de sequence - Connexion
+
+actor Utilisateur
+boundary "Interface React\nLoginPage" as UI
+control "AuthController" as Auth
+database "users" as Users
+database "roles" as Roles
+
+Utilisateur -> UI : Saisir email et mot de passe
+Utilisateur -> UI : Cliquer sur "Connexion"
+UI -> Auth : POST /api/auth/login\nemail, password
+
+Auth -> Auth : Valider les donnees
+Auth -> Users : Rechercher utilisateur par email
+Users --> Auth : utilisateur
+
+Auth -> Auth : Verifier mot de passe
+
+alt Identifiants valides
+  Auth -> Roles : Charger roles utilisateur
+  Roles --> Auth : liste des roles
+  Auth -> Auth : Generer token Sanctum
+  Auth --> UI : 200 OK\nuser + roles + token
+  UI -> UI : Stocker token dans localStorage
+  UI --> Utilisateur : Redirection selon role
+else Identifiants invalides
+  Auth --> UI : 422/401\nmessage erreur
+  UI --> Utilisateur : Afficher erreur connexion
+end
+
+@enduml

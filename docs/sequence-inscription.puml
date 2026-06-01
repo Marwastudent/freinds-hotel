@@ -1,0 +1,36 @@
+@startuml
+title Diagramme de sequence - Inscription client
+
+actor Visiteur
+boundary "Interface React\nLoginPage" as UI
+control "AuthController" as Auth
+control "ClientPortal/Auth Service" as Service
+database "users" as Users
+database "clients" as Clients
+database "role_user" as RoleUser
+
+Visiteur -> UI : Remplir formulaire inscription
+Visiteur -> UI : Cliquer sur "Inscription"
+UI -> Auth : POST /api/auth/register\nnom, prenom, email, password
+
+Auth -> Auth : Valider les donnees
+Auth -> Users : Verifier email unique
+Users --> Auth : Email disponible
+
+Auth -> Users : Creer utilisateur
+Users --> Auth : user cree
+
+Auth -> Clients : Creer profil client
+Clients --> Auth : client cree
+
+Auth -> RoleUser : Associer role "client"
+RoleUser --> Auth : role associe
+
+Auth -> Service : Generer token Sanctum
+Service --> Auth : token
+
+Auth --> UI : 201 Created\nuser + token
+UI -> UI : Stocker token et utilisateur
+UI --> Visiteur : Redirection vers espace client
+
+@enduml

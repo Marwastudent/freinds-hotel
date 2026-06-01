@@ -1,0 +1,39 @@
+@startuml
+title Diagramme de sequence - Ajouter une reservation
+
+actor Client
+boundary "Interface React\nClientWorkspacePage" as UI
+control "ClientPortalController" as Controller
+control "ReservationService" as Service
+database "clients" as Clients
+database "chambres" as Chambres
+database "reservations" as Reservations
+database "tarifs" as Tarifs
+
+Client -> UI : Choisir chambre et dates
+Client -> UI : Cliquer sur "Reserver"
+UI -> Controller : POST /api/client-space/reservations\nchambre_id, dates, personnes
+
+Controller -> Controller : Verifier token utilisateur
+Controller -> Clients : Recuperer profil client
+Clients --> Controller : client
+
+Controller -> Controller : Valider dates et capacite
+Controller -> Service : Creer reservation
+
+Service -> Chambres : Verifier chambre disponible
+Chambres --> Service : chambre disponible
+
+Service -> Tarifs : Chercher tarif applicable
+Tarifs --> Service : tarif/prix
+
+Service -> Service : Calculer montant_total
+Service -> Service : Generer numero_reservation
+Service -> Reservations : Inserer reservation
+Reservations --> Service : reservation creee
+
+Service --> Controller : reservation
+Controller --> UI : 201 Created\nreservation
+UI --> Client : Afficher confirmation\n"Reservation envoyee"
+
+@enduml
